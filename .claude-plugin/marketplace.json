@@ -1,0 +1,16 @@
+{
+  "name": "mcpfuzz",
+  "description": "mcpfuzz: security testing for MCP servers",
+  "owner": {
+    "name": "Wahiduzzaman Suva",
+    "url": "https://github.com/wshuv-o"
+  },
+  "plugins": [
+    {
+      "name": "mcpfuzz",
+      "source": "./",
+      "description": "Audit MCP servers for tool poisoning, prompt injection, secret leaks, path traversal, SSRF and command injection with the mcpfuzz scanner.",
+      "category": "security"
+    }
+  ]
+}

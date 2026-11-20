@@ -1,0 +1,14 @@
+{
+  "name": "mcpfuzz",
+  "displayName": "mcpfuzz: MCP security scanner",
+  "version": "0.1.0",
+  "description": "Audit MCP servers for tool poisoning, prompt injection, secret leaks, path traversal, SSRF and command injection with the mcpfuzz scanner. Adds the /mcpfuzz:mcp-audit command and the mcp-security-audit skill.",
+  "author": {
+    "name": "Wahiduzzaman Suva",
+    "url": "https://github.com/wshuv-o"
+  },
+  "homepage": "https://github.com/wshuv-o/mcpfuzz#readme",
+  "repository": "https://github.com/wshuv-o/mcpfuzz",
+  "license": "MIT",
+  "keywords": ["mcp", "security", "prompt-injection", "tool-poisoning", "sarif", "fuzzing"]
+}

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Pack and run the tarball
+        shell: bash
+        run: |
+          npm pack
+          mkdir -p "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          npm init -y > /dev/null
+          npm install "$GITHUB_WORKSPACE"/mcpfuzz-*.tgz
+          npx mcpfuzz --version
+          npx mcpfuzz --fail-on none -- node "$GITHUB_WORKSPACE/fixtures/hardened-server.mjs" .
+
+  # Dogfood the GitHub Action on the fixtures; the vulnerable server must fail.
+  action:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - name: Scan the hardened fixture (must pass)
+        uses: ./
+        with:
+          target: node fixtures/hardened-server.mjs {sandbox}
+          dynamic: "true"
+          allow-destructive: "true"
+          sarif-file: hardened.sarif
+          upload-sarif: "false"
+      - name: Scan the vulnerable fixture (must fail)
+        id: vuln
+        continue-on-error: true
+        uses: ./
+        with:
+          target: node fixtures/vulnerable-server.mjs {sandbox}
+          dynamic: "true"
+          sarif-file: vulnerable.sarif
+          upload-sarif: ${{ github.event_name == 'push' }}
+      - name: Expect the vulnerable scan to fail
+        shell: bash
+        run: test "${{ steps.vuln.outcome }}" = "failure"

@@ -1,0 +1,1 @@
+🛡️ Security scanner for MCP servers: 18 checks for tool poisoning, prompt injection, secret leaks, path traversal, SSRF, command injection and crashes, before you install them in Claude Code, Cursor or Codex. npx mcpfuzz. SARIF + GitHub Action + Claude Code plugin.

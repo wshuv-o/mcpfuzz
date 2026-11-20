@@ -1,0 +1,102 @@
+name: mcpfuzz MCP security scan
+description: Scan an MCP server for tool poisoning, prompt injection, secret leaks, path traversal, SSRF and command injection, and upload the results to GitHub code scanning.
+author: Wahiduzzaman Suva
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  target:
+    description: >
+      The server to scan: a command line for a stdio server (for example
+      "node dist/server.js" or "npx -y @modelcontextprotocol/server-filesystem {sandbox}")
+      or an http(s) URL for a Streamable HTTP server.
+    required: true
+  dynamic:
+    description: Call the server's tools with generated arguments (executes server code).
+    default: "false"
+  allow-destructive:
+    description: Also fuzz tools whose names suggest writes, deletes or execution.
+    default: "false"
+  fail-on:
+    description: Fail the step if any finding is at or above this severity (critical, high, medium, low, info, none).
+    default: high
+  args:
+    description: Extra mcpfuzz options, for example "--timeout 20000 --skip send_email".
+    default: ""
+  sarif-file:
+    description: Where to write the SARIF report.
+    default: mcpfuzz.sarif
+  upload-sarif:
+    description: Upload the SARIF report to GitHub code scanning (needs security-events write permission).
+    default: "true"
+  sarif-uri:
+    description: Repository file the results are attached to in code scanning (default is the server entry file or mcp.json).
+    default: ""
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF report.
+    value: ${{ steps.scan.outputs.sarif-file }}
+  exit-code:
+    description: mcpfuzz exit code (0 clean, 1 findings at or above fail-on, 2 error).
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Build mcpfuzz
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund && npm run build
+
+    - name: Scan
+      id: scan
+      shell: bash
+      # Inputs are passed through the environment, never interpolated into the
+      # script, so a malicious input cannot inject shell commands.
+      env:
+        MCPFUZZ_TARGET: ${{ inputs.target }}
+        MCPFUZZ_DYNAMIC: ${{ inputs.dynamic }}
+        MCPFUZZ_DESTRUCTIVE: ${{ inputs.allow-destructive }}
+        MCPFUZZ_FAIL_ON: ${{ inputs.fail-on }}
+        MCPFUZZ_ARGS: ${{ inputs.args }}
+        MCPFUZZ_SARIF: ${{ inputs.sarif-file }}
+        MCPFUZZ_SARIF_URI: ${{ inputs.sarif-uri }}
+        MCPFUZZ_CLI: ${{ github.action_path }}/dist/cli.js
+      run: |
+        set +e
+        flags=(--no-color --fail-on "$MCPFUZZ_FAIL_ON" --sarif "$MCPFUZZ_SARIF")
+        [ "$MCPFUZZ_DYNAMIC" = "true" ] && flags+=(--dynamic)
+        [ "$MCPFUZZ_DESTRUCTIVE" = "true" ] && flags+=(--allow-destructive)
+        [ -n "$MCPFUZZ_SARIF_URI" ] && flags+=(--sarif-uri "$MCPFUZZ_SARIF_URI")
+        # Extra args are split on whitespace on purpose (no glob expansion).
+        set -f
+        extra=($MCPFUZZ_ARGS)
+        set +f
+        # The target is passed as ONE argument; mcpfuzz splits it itself, without a shell.
+        node "$MCPFUZZ_CLI" "${flags[@]}" "${extra[@]}" -- "$MCPFUZZ_TARGET"
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "sarif-file=$MCPFUZZ_SARIF" >> "$GITHUB_OUTPUT"
+        echo "$code" > "$RUNNER_TEMP/mcpfuzz-exit-code"
+
+    - name: Upload SARIF
+      if: ${{ always() && inputs.upload-sarif == 'true' && hashFiles(inputs.sarif-file) != '' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: mcpfuzz
+
+    - name: Apply fail-on
+      shell: bash
+      run: |
+        code=$(cat "$RUNNER_TEMP/mcpfuzz-exit-code")
+        if [ "$code" != "0" ]; then
+          echo "::error::mcpfuzz exited with $code (findings at or above fail-on, or a scan error). See the code scanning alerts or the step log."
+          exit "$code"
+        fi
