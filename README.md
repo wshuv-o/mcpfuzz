@@ -1,5 +1,7 @@
 # mcpfuzz
 
+**Website: [mcpfuzz.vercel.app](https://mcpfuzz.vercel.app)**
+
 **Security scanner for MCP servers.** Find out whether an MCP server poisons its tool descriptions, follows injected instructions, leaks secrets, lets a model read files outside its sandbox, fetches internal URLs or runs shell commands, before you install it in Claude Code, Cursor or Codex.
 
 18 checks in 4 families (static, dynamic fuzzing, output scanning, canaries). Stdio and Streamable HTTP. Terminal, JSON and SARIF output. GitHub Action, Claude Code plugin and Agent Skill. No LLM, no account, nothing leaves your machine.
