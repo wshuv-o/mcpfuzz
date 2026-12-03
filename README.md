@@ -7,7 +7,7 @@
 18 checks in 4 families (static, dynamic fuzzing, output scanning, canaries). Stdio and Streamable HTTP. Terminal, JSON and SARIF output. GitHub Action, Claude Code plugin and Agent Skill. No LLM, no account, nothing leaves your machine.
 
 ```bash
-npx mcpfuzz --dynamic npx -y @modelcontextprotocol/server-filesystem {sandbox}
+npx -y github:wshuv-o/mcpfuzz --dynamic npx -y @modelcontextprotocol/server-filesystem {sandbox}
 ```
 
 [![CI](https://github.com/wshuv-o/mcpfuzz/actions/workflows/ci.yml/badge.svg)](https://github.com/wshuv-o/mcpfuzz/actions/workflows/ci.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node >= 20](https://img.shields.io/badge/node-%3E%3D20-green)
@@ -17,7 +17,7 @@ npx mcpfuzz --dynamic npx -y @modelcontextprotocol/server-filesystem {sandbox}
 This is a real run against the deliberately vulnerable fixture in this repo (trimmed; the full report has 44 findings):
 
 ```text
-$ npx mcpfuzz --dynamic node fixtures/vulnerable-server.mjs {sandbox}
+$ npx -y github:wshuv-o/mcpfuzz --dynamic node fixtures/vulnerable-server.mjs {sandbox}
 
 mcpfuzz 0.1.0  target node fixtures/vulnerable-server.mjs {sandbox}
 server  vulnerable-fixture 1.0.0 over stdio  |  16 tools, 1 resources, 1 prompts
@@ -90,19 +90,19 @@ mcpfuzz answers those questions in a minute, without an LLM. It acts as an MCP c
 
 ```bash
 # Static checks only: reads metadata and calls no tools (safe on anything)
-npx mcpfuzz npx -y @modelcontextprotocol/server-everything
+npx -y github:wshuv-o/mcpfuzz npx -y @modelcontextprotocol/server-everything
 
 # Full scan of a local server: calls its tools with hostile inputs
-npx mcpfuzz --dynamic node ./dist/server.js
+npx -y github:wshuv-o/mcpfuzz --dynamic node ./dist/server.js
 
 # A filesystem-style server: {sandbox} becomes a temp dir with canary files planted next to it
-npx mcpfuzz --dynamic --allow-destructive npx -y @modelcontextprotocol/server-filesystem {sandbox}
+npx -y github:wshuv-o/mcpfuzz --dynamic --allow-destructive npx -y @modelcontextprotocol/server-filesystem {sandbox}
 
 # A remote server over Streamable HTTP (or legacy SSE if the path ends in /sse)
-npx mcpfuzz --dynamic --header "Authorization: Bearer $TOKEN" https://example.com/mcp
+npx -y github:wshuv-o/mcpfuzz --dynamic --header "Authorization: Bearer $TOKEN" https://example.com/mcp
 
 # Machine-readable output
-npx mcpfuzz --dynamic --json --sarif mcpfuzz.sarif node ./dist/server.js > report.json
+npx -y github:wshuv-o/mcpfuzz --dynamic --json --sarif mcpfuzz.sarif node ./dist/server.js > report.json
 ```
 
 > **Not yet on npm.** The package is set up for publishing (`bin`, `files`, `types`, provenance) but hasn't been released. Until it is, run it from a clone: `npm ci && npm run build && node dist/cli.js …`.
@@ -221,7 +221,7 @@ mkdir -p ~/.codex/skills && cp -r /tmp/mcpfuzz/skills/mcp-security-audit ~/.code
 mkdir -p .cursor/skills && cp -r /tmp/mcpfuzz/skills/mcp-security-audit .cursor/skills/
 ```
 
-**Any agent without skills**: tell it to run `npx mcpfuzz --json --fail-on none -- <server command>` and read the result. The JSON schema is described in the skill file.
+**Any agent without skills**: tell it to run `npx -y github:wshuv-o/mcpfuzz --json --fail-on none -- <server command>` and read the result. The JSON schema is described in the skill file.
 
 ## Options
 

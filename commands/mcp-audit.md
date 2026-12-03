@@ -1,7 +1,7 @@
 ---
 description: Security-audit the MCP servers in this project or user config with mcpfuzz
 argument-hint: "[server-name | command | url] [--dynamic]"
-allowed-tools: Read, Glob, Grep, Bash(npx -y mcpfuzz@latest:*), Bash(npx mcpfuzz:*)
+allowed-tools: Read, Glob, Grep, Bash(npx -y github:wshuv-o/mcpfuzz:*)
 ---
 
 Audit MCP servers for security problems with the `mcpfuzz` scanner. Follow the `mcp-security-audit` skill from this plugin.

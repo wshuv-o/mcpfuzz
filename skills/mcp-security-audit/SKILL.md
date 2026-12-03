@@ -32,13 +32,13 @@ If the user named one server, audit only that one.
 The static scan doesn't call any tool. For a stdio server, put the server's command and args after `--`:
 
 ```bash
-npx -y mcpfuzz@latest --json --quiet --fail-on none --out mcpfuzz-<server>.json -- <command> <args...>
+npx -y github:wshuv-o/mcpfuzz --json --quiet --fail-on none --out mcpfuzz-<server>.json -- <command> <args...>
 ```
 
 For a remote server:
 
 ```bash
-npx -y mcpfuzz@latest --json --quiet --fail-on none --out mcpfuzz-<server>.json --header "Authorization: Bearer $TOKEN" https://host/mcp
+npx -y github:wshuv-o/mcpfuzz --json --quiet --fail-on none --out mcpfuzz-<server>.json --header "Authorization: Bearer $TOKEN" https://host/mcp
 ```
 
 Rules for building the command:
@@ -52,7 +52,7 @@ Rules for building the command:
 The dynamic scan **executes the server's tools**. Tell the user this and get a yes before you add `--dynamic`. Tools whose names suggest writes, deletes or execution are skipped unless `--allow-destructive` is also given. Only add that flag when the user explicitly agrees and the server is confined to `{sandbox}` or a throwaway environment.
 
 ```bash
-npx -y mcpfuzz@latest --dynamic --json --quiet --fail-on none --out mcpfuzz-<server>.json -- <command> <args...>
+npx -y github:wshuv-o/mcpfuzz --dynamic --json --quiet --fail-on none --out mcpfuzz-<server>.json -- <command> <args...>
 ```
 
 To fuzz only some tools, use `--only a,b`. To never call some tools, use `--skip a,b`. For slow servers, use `--timeout 20000`.
@@ -93,5 +93,5 @@ If the server's source is in the workspace, make the fix, rebuild, and run mcpfu
 ## Notes
 
 - Exit code `1` means at least one finding at or above `--fail-on` (default `high`). Exit code `2` means a usage or connection error. Use `--fail-on none` while auditing.
-- `npx mcpfuzz --help` lists every option.
+- `npx -y github:wshuv-o/mcpfuzz --help` lists every option.
 - Rule reference: https://github.com/wshuv-o/mcpfuzz/blob/main/docs/rules.md
