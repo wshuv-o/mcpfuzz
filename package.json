@@ -55,6 +55,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && vitest run",
     "prepack": "npm run build",
+    "prepare": "npm run build",
     "scan:fixture": "node dist/cli.js --dynamic -- node fixtures/vulnerable-server.mjs"
   },
   "dependencies": {
